@@ -1,0 +1,89 @@
+# Remote Sensing Lab: PostGIS + API + worker + frontend
+#   cp .env.example .env   # kerak bo'lsa tahrirlang
+#   docker compose up -d --build
+#   docker compose exec api python scripts/load_boundaries.py   # ma'muriy chegaralar (bir marta)
+# Ochiladi: frontend http://localhost:3000, API http://localhost:8000/docs
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rslab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rslab}
+      POSTGRES_DB: ${POSTGRES_DB:-rslab}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rslab} -d ${POSTGRES_DB:-rslab}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RSLAB_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rslab}:${POSTGRES_PASSWORD:-rslab}@db:5432/${POSTGRES_DB:-rslab}
+      RSLAB_STORAGE_DIR: /data/storage
+      RSLAB_INLINE_WORKER: "false"
+      RSLAB_CORS_ORIGINS: ${RSLAB_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    volumes:
+      - storage:/data/storage
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.jobs.worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RSLAB_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rslab}:${POSTGRES_PASSWORD:-rslab}@db:5432/${POSTGRES_DB:-rslab}
+      RSLAB_STORAGE_DIR: /data/storage
+    volumes:
+      - storage:/data/storage          # API bilan umumiy: natija fayllari shu yerda
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    stop_grace_period: 30s             # to'xtatilganda ishlayotgan vazifalar navbatga qaytariladi
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile_inline: |
+        FROM node:22-alpine
+        WORKDIR /app
+        COPY package.json package-lock.json ./
+        RUN npm ci
+        COPY . .
+        ARG NEXT_PUBLIC_API_URL
+        ENV NEXT_PUBLIC_API_URL=$${NEXT_PUBLIC_API_URL}
+        RUN npm run build
+        EXPOSE 3000
+        CMD ["npm", "run", "start"]
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage:

@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* Qorong'i rejim: <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Neytral palitra, kichik rang to'plami. Tokenlar ikkala mavzu uchun. */
+:root {
+  --bg: #eef0f3;
+  --panel: #ffffff;
+  --panel-2: #f5f6f8;
+  --line: #d9dde3;
+  --fg: #1c2026;
+  --muted: #5f6b7a;
+  --accent: #2563a8;
+  --accent-fg: #ffffff;
+  /* holat ranglari WCAG AA (≥ 4.5:1) panel va panel-2 fonida: ok 5.8/5.4, warn 5.9/5.5, danger 6.1/5.6 */
+  --ok: #17743f;
+  --warn: #8a5a0c;
+  --danger: #b3352a;
+  --hover: rgba(15, 23, 42, 0.06);
+  color-scheme: light;
+}
+.dark {
+  --bg: #15181d;
+  --panel: #1d2127;
+  --panel-2: #23282f;
+  --line: #333a43;
+  --fg: #e3e6ea;
+  --muted: #94a0ae;
+  --accent: #5b9bdc;
+  --accent-fg: #0e1116;
+  --ok: #4cb97a;
+  --warn: #d9a441;
+  --danger: #ef7d70;   /* 6.0 / 5.5 : 1 panel / panel-2 fonida (AA) */
+  --hover: rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-hover: var(--hover);
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Komponent sinflari @layer components ichida: Tailwind utility'lari (pl-7, w-20 ...) ularni ustidan yoza oladi */
+@layer components {
+/* ixcham kirish maydonlari */
+.inp {
+  width: 100%;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 12px;
+  color: var(--fg);
+  min-height: 26px;
+}
+.inp:focus { outline: 1px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.inp:disabled { opacity: 0.55; }
+select.inp { padding-right: 2px; }
+textarea.inp { font-family: var(--font-mono); line-height: 1.35; }
+input[type="range"] { accent-color: var(--accent); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+
+.lbl { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+}
+
+/* ingichka scrollbar */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+/* ma'lumot jadvallari */
+.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tbl th, .tbl td { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: left; vertical-align: top; }
+.tbl th { color: var(--muted); font-weight: 500; background: var(--panel-2); }
+.tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* React Flow — mavzuga moslash */
+.react-flow { --xy-background-color: var(--bg); --xy-node-border-radius: 6px; }
+.react-flow__controls-button { background: var(--panel); border-bottom: 1px solid var(--line); fill: var(--fg); }
+.react-flow__controls-button svg { fill: var(--fg); }
+
+/* Klaviatura fokusi (a11y): faqat klaviatura bilan fokuslanganda ko'rinadigan aniq halqa */
+:where(button, a, [role="tab"], [tabindex], summary, input[type="checkbox"], input[type="radio"], input[type="range"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+.inp:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }

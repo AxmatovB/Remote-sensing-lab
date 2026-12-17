@@ -1,0 +1,11 @@
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.env
+backend/storage/
+storage/
+.pytest_cache/
+*.tif.aux.xml
+frontend/tsconfig.tsbuildinfo
+.ruff_cache/
